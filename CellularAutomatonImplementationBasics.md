@@ -1,9 +1,9 @@
 # The Cellular Automaton – Implementation Basics
 Our CA runs on the GPU by means of compute shaders. This chapter will show you some of the implementation details, that help you to understand the code. If you are new to the topic, it is helpful to read this introduction to [compute shaders](http://kylehalladay.com/blog/tutorial/2014/06/27/Compute-Shaders-Are-Nifty.html). First of all, the question is how the data of the CA are stored on the GPU. Since the structure of a cell is a struct, the only possibility is the use of [StructuredBuffers](https://msdn.microsoft.com/de-de/library/windows/desktop/ff476335(v=vs.85).aspx). Of course, a 3D-texture seems to be the better option in the first moment, because it already has the grid structure we need, but the problem is, that we are limited to four values. Not so good, since we want to simulate more than two fluids. Nevertheless, a StructuredBuffer is also okay, we only have to convert 3D-coordinates into an array index. For that reason, you will see the following macro a lot in our code: 
 
-		//The vector size stores the dimensions of the cellular automaton
-		//This macro converts a 3D-coordinate into an array index
-		#define ADDRESS(x,y,z,size) x + y * size[0] + z * size[0] * size[1]
+	//The vector size stores the dimensions of the cellular automaton
+	//This macro converts a 3D-coordinate into an array index
+	#define ADDRESS(x,y,z,size) x + y * size[0] + z * size[0] * size[1]
 
 By the resource limitation, the maximum number of cells is 2<sup>27</sup>, which corresponds to 512<sup>3</sup>. 
 

@@ -23,14 +23,14 @@ All the following methods generate meshes and use shader for correct lighting. B
 
 The marching cubes algorithm is a common way for rendering Smooth Particle Hydrodynamics (SPH). It would be getting to far away from the issue to explain the functioning of the marching cubes algorithm, but who is interested or not familiar with it, finds on this link a helpful introduction. By the way our implementation is based upon the code example on this [website](http://paulbourke.net/geometry/polygonise/). Paul Bourke describes on the page, how the marching cubes algorithm is used to visualize a three-dimensional scalar field. But in our simulation, we have no scalar field but instead we have a cellular automaton, and that is very similar. The difference is, that a scalar field contains only one value per cell, while out cellular automaton has multiple values. The question is, how to use the data of the cellular automaton or rather which data to use. The solution is extremely simple: We use the volume of a cell. Of course, we only want to visualise cells with content, therefore with a volume greater than zero. For that case, we change the if-statements in Bourkes implementation. 
 
-       if (grid.val[0] > 0) cubeindex |= 1;
-       if (grid.val[1] > 0) cubeindex |= 2;
-       if (grid.val[2] > 0) cubeindex |= 4;
-       if (grid.val[3] > 0) cubeindex |= 8;
-       if (grid.val[4] > 0) cubeindex |= 16;
-       if (grid.val[5] > 0) cubeindex |= 32;
-       if (grid.val[6] > 0) cubeindex |= 64;
-       if (grid.val[7] > 0) cubeindex |= 128;
+   if (grid.val[0] > 0) cubeindex |= 1;
+   if (grid.val[1] > 0) cubeindex |= 2;
+   if (grid.val[2] > 0) cubeindex |= 4;
+   if (grid.val[3] > 0) cubeindex |= 8;
+   if (grid.val[4] > 0) cubeindex |= 16;
+   if (grid.val[5] > 0) cubeindex |= 32;
+   if (grid.val[6] > 0) cubeindex |= 64;
+   if (grid.val[7] > 0) cubeindex |= 128;
 
 
 
@@ -90,15 +90,15 @@ The result of the marching cubes algorithm is a list of triangles. How they are 
 Now there is only one thing left: The triangles (with normals), we stored in the Buffer must be rendered to the screen. But this is no problem, since it is supported by Unity. First we need a normal (Vertex/Geometry/Fragment) shader with a buffer-slot for the AppendStructuredBuffer from the marching cubes algorithm (tip: in Unity you need a Vertex/Fragment shader, a SurfaceShader will not work). To convert the triangles from the buffer to triangles, that are rendered, you must take use of a Geometry shader, but this topic will be discussed later. To draw a mesh, you must tell the shader how many triangles, will be rendered. This number is the number of elements in the AppendStructuredBuffer and not easy to get. In Unity you can read it about a detour. For this you need a new ComputeBuffer. With the [ComputeBuffer.CopyCount](https://docs.unity3d.com/ScriptReference/ComputeBuffer.CopyCount.html) command it is possible to store the number in the new ComputeBuffer. But that’s not the only feature of Unity. You don't have to read the number out (expensive operation!), instead you can use the [Graphics.DrawProceduralIndirect](https://docs.unity3d.com/ScriptReference/Graphics.DrawProceduralIndirect.html) command that takes the buffer as an argument. The whole thing needs only a few lines:
 
 
-			//Copy the number of triangles (mesh) inside the ComputeBuffer (args).
-            ComputeBuffer.CopyCount(mesh, args, 0);
+	//Copy the number of triangles (mesh) inside the ComputeBuffer (args).
+    ComputeBuffer.CopyCount(mesh, args, 0);
 
-			//Set the material used for rendering.
-            material.SetPass(0);
-			material.SetBuffer("mesh", mesh);
+	//Set the material used for rendering.
+    material.SetPass(0);
+	material.SetBuffer("mesh", mesh);
 
-			//Draw the mesh
-            Graphics.DrawProceduralIndirect(MeshTopology.Points, args);
+	//Draw the mesh
+    Graphics.DrawProceduralIndirect(MeshTopology.Points, args);
 
 ### Summary
 
@@ -108,36 +108,36 @@ No last but not least a short summary. We used the marching cubes algorithm on t
 
 After the implementation of the marching cubes algorithm was discussed, the following part explains the shader, that is used to render the mesh. In the simple variation, the buffer from the marching cubes algorithm only contains triangles, like in Bourkes implementation. This only allows us to use flat-shading, since we have no information about the vertex normals. The surface normal and the triangle is computed in the geometry shader, with the following code: 
 
-			[maxvertexcount(3)]
-			void geom(point GS_INPUT p[1], inout TriangleStream<PS_INPUT> triStream)
-			{
-				PS_INPUT pIn = (PS_INPUT)0;
+	[maxvertexcount(3)]
+	void geom(point GS_INPUT p[1], inout TriangleStream<PS_INPUT> triStream)
+	{
+		PS_INPUT pIn = (PS_INPUT)0;
 
-				//Calculate the object-normal with the cross product.
-				fixed3 normal = cross(p[0].positions[2] - p[0].positions[1], 
-									p[0].positions[1] - p[0].positions[0]);
+		//Calculate the object-normal with the cross product.
+		fixed3 normal = cross(p[0].positions[2] - p[0].positions[1], 
+							p[0].positions[1] - p[0].positions[0]);
 
-				//Transform it to the world-normal.
-				normal = UnityObjectToWorldNormal(normal);
+		//Transform it to the world-normal.
+		normal = UnityObjectToWorldNormal(normal);
 
-				//Calculate the lighting.
-				fixed NdotL = max(0, dot(normal, _WorldSpaceLightPos0.xyz));
-				fixed4 light = fixed4(_LightColor0.xyz * NdotL, 1);
+		//Calculate the lighting.
+		fixed NdotL = max(0, dot(normal, _WorldSpaceLightPos0.xyz));
+		fixed4 light = fixed4(_LightColor0.xyz * NdotL, 1);
 
-				for (int i = 2; i >= 0; --i)
-				{
-					//Create the world-position. Remember the input position values are in range from 0 till 1.
-					pIn.position = UnityObjectToClipPos(p[0].positions[i] * scale + offset);
+		for (int i = 2; i >= 0; --i)
+		{
+			//Create the world-position. Remember the input position values are in range from 0 till 1.
+			pIn.position = UnityObjectToClipPos(p[0].positions[i] * scale + offset);
 
-					//Use the input positions as texture coordinate for the 3D-texture.
-					pIn.uv = p[0].positions[i];
+			//Use the input positions as texture coordinate for the 3D-texture.
+			pIn.uv = p[0].positions[i];
 
-					pIn.light = light;
-					triStream.Append(pIn);
-				}
+			pIn.light = light;
+			triStream.Append(pIn);
+		}
 
-				triStream.RestartStrip();
-			}
+		triStream.RestartStrip();
+	}
 
 
 With our extension, we also can use the pseudo vertex normals for Gouraud and Phong shading. The result is a smoother, more realistic look.
@@ -154,7 +154,7 @@ But, with a small cellular automaton, our rendering result still looks square, l
 
 Who has already tried our project, will probably have noticed the Multiple-Fluids shader, which produces a similar result like the marching cubes algorithm. For only one fluid in the simulation both results are the same. It is distinguished by the fact, that it not uses the volume of a cell for the computation, but the volume of each element inside the cell. The marching cubes algorithm is therefore executed for every element. This allows us to show some effects, like multiple fluids with different densities in one container, or bubbles inside the water.
 
-![](Scene03.png)
+![](Scene03.PNG)
 
 ## Voxel-Visualisation
 Another type of visualisation is the voxel-visualisation. It generates a voxelised look and can be used in games like *Minecraft*. The algorithm is like the marching cubes algorithm. Depending on the neighbourhood of a cell, polygons are created, in this case quads instead of triangles. The implementation is not discussed here. The code is rather short and easy to understand. Besides there are more efficient solutions than ours. This kind of visualisation is not only interesting for games like Minecraft, but is also suitable for debugging, since it better mirrors the structure of the cellular automaton than the marching cubes variant. 

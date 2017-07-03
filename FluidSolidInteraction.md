@@ -17,16 +17,19 @@ Up to this point it still has to be clarified which cells are blocked. This happ
 ## Dynamic Obstacles
 For the viewer, dynamic obstacles are more interesting. These are objects, that can be moved by the simulation, by e.g. swimming on a fluid. This point is very interesting for our simulation, as you can see in this [video](https://www.youtube.com/watch?v=Z50jEi1igNQ), because objects swim, according to their density, on some fluids, while they sink on others. The principle is the same as with the fluid-fluid interaction. Is the density of an object lower as the fluid it is in, than it rises up, otherwise it sinks. The problem with the embedding of dynamic obstacles into the simulation is their representation inside the system. An elegant solution for this problem gives us [Nvidias FLEX](https://developer.nvidia.com/flex) engine, in which sold bodies as well as fluids are represented by particles. While static obstacles are represented by cells with a negative volume, this concept is not so easy to implement for dynamic obstacles. So we decided to not make them part of the CA, but they are part of the simulation and use the CA. This is done by querying for an object, its location in the CA. The content of the cell and the dnesity of the object determine the force that is applied to the object.
 
-		//Apply only a force if the cell, the object is in, is filled, otherwise the gravity force works.
-        if (floatHeight > 0)
+	//Apply only a force if the cell, the object is in, is filled, otherwise the gravity force works.
+    if (floatHeight > 0)
+    {
+        forceFactor = 1f - ((position.y - waterLevel) / floatHeight);
+
+        forceFactor *= (1.5f + Time.deltaTime * 50f);
+
+        if (forceFactor > 0f)
         {
-            forceFactor = 1f - ((position.y - waterLevel) / floatHeight);
-
-            forceFactor *= (1.5f + Time.deltaTime * 50f);
-
-            if (forceFactor > 0f)
-            {
-                upLift = -Physics.gravity * (forceFactor - rb.velocity.y * bounceDamp);
-                rb.AddForceAtPosition(upLift, floatingPoint);
-            }
+            upLift = -Physics.gravity * (forceFactor - rb.velocity.y * bounceDamp);
+            rb.AddForceAtPosition(upLift, floatingPoint);
         }
+    }
+
+
+![](Scene03.PNG)
