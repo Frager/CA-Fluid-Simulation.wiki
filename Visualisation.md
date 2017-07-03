@@ -71,7 +71,19 @@ Now shown it is possible to execute the marching cubes algorithm on our cellular
 
 The result of the marching cubes algorithm is a list of triangles. How they are rendered will be explained in the following parts, but first we take a closer look to the data, produced by the marching cubes algorithm. As already mentioned triangles are generated. This only allows us to use flat shading, since we have no information about the vertex normals. To get this information we must extend the marching cubes algorithm. In the normal case, you would generate the normal of a vertex by taking the average of the normal of all adjacent triangles. The problem is, we don't know them and it would be expensive to search them. So, we use a little trick, by calculating normal that should fit. The image below shows, how to do this. The following code is the extension to the normal marching cubes algorithm.
 
-> Image that shows, how to calculate the normal in the marching cubes algorithm
+	if (edgeTable[cubeindex] & 1)
+	{
+		vertlist[0] = grid.p[0] + half3(_scale.x / 2.0, 0, 0);
+		normlist[0] = (grid.val[0] > grid.val[1]) ? half3(1, 0, 0) : half3(-1, 0, 0);
+	}
+	if (edgeTable[cubeindex] & 2)
+	{
+		vertlist[1] = grid.p[1] - half3(0, 0, _scale.z / 2.0);
+		normlist[1] = (grid.val[1] > grid.val[2]) ? half3(0, 0, -1) : half3(0, 0, 1);
+	}
+	...
+
+![](NormalCalculation.png)
 
 ### From Buffer to Screen
 
@@ -136,12 +148,13 @@ With our extension, we also can use the pseudo vertex normals for Gouraud and Ph
 
 But, with a small cellular automaton, our rendering result still looks square, like in figure 3. A simple, but expensive, solution is to scaling up the dimensions of the cellular automaton in the horizontal directions. This causes a finer grid and therefore a finer visualisation. But this is an unnecessary solution, because the square look is not caused by the data, but by the linear interpolation in the shader. A common solution for such problems is the use of a tessellation shader. A tessellation shader computes new surfaces, by subdividing the existing ones. Therefore, it can be uses to generate a smoother mesh, like explained in this [paper](https://people.eecs.berkeley.edu/~sequin/CS284/PROJ_12/Brandon/Smooth%20GPU%20Tessellation.pdf). In the following part tessellation is not explained further, who wants to get more information about it can read [here](https://www.khronos.org/opengl/wiki/Tessellation). A real tessellation shader is not yet part of our project, instead we use currently a faked tessellation inside the geometry shader. The main principle is simple and shown in the image below. This process generates three new triangles, that replace the existing one. Figure 5 shows the result. It is obvious that this is not enough, since it still looks squared. For this reason, we will not continue working on this kind of tessellation. Instead we want to replace it with a real tessellation shader some time or other.
 
->Image that shows the concept of our pseudo-tesselation
+![](Tesselation.png)
 
 #### Rendering Multiple Fluids Separated
 
 Who has already tried our project, will probably have noticed the Multiple-Fluids shader, which produces a similar result like the marching cubes algorithm. For only one fluid in the simulation both results are the same. It is distinguished by the fact, that it not uses the volume of a cell for the computation, but the volume of each element inside the cell. The marching cubes algorithm is therefore executed for every element. This allows us to show some effects, like multiple fluids with different densities in one container, or bubbles inside the water.
 
+![](Scene03.png)
 
 ## Voxel-Visualisation
 Another type of visualisation is the voxel-visualisation. It generates a voxelised look and can be used in games like *Minecraft*. The algorithm is like the marching cubes algorithm. Depending on the neighbourhood of a cell, polygons are created, in this case quads instead of triangles. The implementation is not discussed here. The code is rather short and easy to understand. Besides there are more efficient solutions than ours. This kind of visualisation is not only interesting for games like Minecraft, but is also suitable for debugging, since it better mirrors the structure of the cellular automaton than the marching cubes variant. 

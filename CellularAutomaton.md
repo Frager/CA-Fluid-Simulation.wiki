@@ -12,6 +12,7 @@ Probably everyone knows the effect, that oil swims on water. The reason is, that
 		amount = (content1[i] + content2[i]);
 
 		//How much of this amount fits in the bottom cell?
+		//maxVol is the volume of the bottom cell.
 		bottom = min(maxVol - vol, amount) * min(Densities[i], 1.0);
 
 		//The difference to the amount that is currently stored inside the cell.
@@ -52,7 +53,9 @@ The first step in the development of our fluid simulation is done. But if you wo
 
 
 ## Pressure
-Now, we have discussed the element specific factors of our fluid simulation, that influence the spread of fluids. In our simulation, we also have a third element-independent factor: pressure. If you imagine a water in levels, then the concentration of the water increases as the level is deeper. The water is compressed by the upper layers. When diving, you can feel this as increasing pressure on the ears. This pressure also causes the squaring of the water in a u-shaped pipe, as you can see in the image below. In our simulation, just with the use of the previously shown computations, the water would not square. Of course, that would be unrealistic. Introducing pressure is really simple like shown in [this](http://w-shadow.com/blog/2009/09/01/simple-fluid-simulation/) 2D fluid simulation. Has established that the lower of two horizontally adjacent cells can take more content than the upper one. We use the same concept. By trying out we have figured out, that it is the best for our simulation, when the lower cell can take 1.2 times as much as the upper one. The introducing of pressure makes itself felt only in two places.
+Now, we have discussed the element specific factors of our fluid simulation, that influence the spread of fluids. In our simulation, we also have a third element-independent factor: pressure. If you imagine a water in levels, then the concentration of the water increases as the level is deeper. The water is compressed by the upper layers. When diving, you can feel this as increasing pressure on the ears. This pressure also causes the squaring of the water in a u-shaped pipe, as you can see in the image below. In our simulation, just with the use of the previously shown computations, the water would not square. Of course, that would be unrealistic. Introducing pressure is really simple like shown in [this](http://w-shadow.com/blog/2009/09/01/simple-fluid-simulation/) 2D fluid simulation. Has established that the lower of two horizontally adjacent cells can take more content than the upper one. We use the same concept. By trying out we have figured out, that it is the best for our simulation, when the lower cell can take 1.2 times as much as the upper one. The introducing of pressure makes itself felt only in one place, in the calculation of the *maxVol* value, that is used by the update rule for the density.
+
+	half maxVol = max((volume.x + volume.y) / 2 * 1.2, 1);
 
 ![](Scene03.PNG)
 
