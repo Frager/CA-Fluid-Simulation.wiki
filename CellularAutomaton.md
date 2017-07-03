@@ -34,8 +34,27 @@ Probably everyone knows the effect, that oil swims on water. The reason is, that
 ## Viscosity
 The first step in the development of our fluid simulation is done. But if you would fill in elements now, they would sort themselves by their density, but they also would build a tower, since they are not spreading horizontally. That a job for the horizontal update (dual-cell update!). The question is, how the fluids should spread, especially since we have different kind of fluids. For example fuel spreads more slowly than water. The reason is the internal friction of the fluids. A physical value that describes this friction is the viscosity, which is therefore a measure for the tenacity of a fluid. Viscosity is after density the second basic factor of our simulation. For the viscosity, we use values between zero and positive infinite, but values greater than 1.5 don't make sense. How the viscosity determines the horizontal spread of fluids is shown in the following code:
 
+	for (uint i = NUMBER_OF_ELEMENTS - 1; i >= 0; --i)
+	{
+		mean = (content1[i] + content2[i]) / 2.0;
+
+		difference = (mean - content1[i]) * Viscosities[i];
+
+		difference *= (gravityForce > 0.6 * min(Densities[i], 1));
+
+		difference -= ((volume.x + content1[i] + difference) > meanVolume) * (volume.x + content1[i] + difference - meanVolume);
+
+		difference += ((volume.y + content2[i] - difference) > meanVolume) * (volume.y + content2[i] - difference - meanVolume);
+
+		content1[i] += difference;
+		content2[i] -= difference;
+	}
+
+
 ## Pressure
-Now, we have discussed the element specific factors of our fluid simulation, that influence the spread of fluids. In our simulation, we also have a third element-independent factor: pressure. If you imagine a water in levels, then the concentration of the water increases as the level is deeper. The water is compressed by the upper layers. When diving, you can feel this as increasing pressure on the ears. This pressure also causes the squaring of the water in a u-shaped pipe, as you can see in figure X. In our simulation, just with the use of the previously shown computations, the water would not square. Of course, that would be unrealistic. Introducing pressure is really simple like XXX proved with his 2D fluid simulation. Has established that the lower of two horizontally adjacent cells can take more content than the upper one. We use the same concept. By trying out we have figured out, that it is the best for our simulation, when the lower cell can take 1.2 times as much as the upper one. The introducing of pressure makes itself felt only in two places.
+Now, we have discussed the element specific factors of our fluid simulation, that influence the spread of fluids. In our simulation, we also have a third element-independent factor: pressure. If you imagine a water in levels, then the concentration of the water increases as the level is deeper. The water is compressed by the upper layers. When diving, you can feel this as increasing pressure on the ears. This pressure also causes the squaring of the water in a u-shaped pipe, as you can see in the image below. In our simulation, just with the use of the previously shown computations, the water would not square. Of course, that would be unrealistic. Introducing pressure is really simple like shown in [this](http://w-shadow.com/blog/2009/09/01/simple-fluid-simulation/) 2D fluid simulation. Has established that the lower of two horizontally adjacent cells can take more content than the upper one. We use the same concept. By trying out we have figured out, that it is the best for our simulation, when the lower cell can take 1.2 times as much as the upper one. The introducing of pressure makes itself felt only in two places.
+
+![](Scene03.PNG)
 
 ## Gas
 Gas behaves a little bit different than fluids, because it is not bound to the gravity, at least in our simulation. As already mentioned, the densities of gas are between 0 and 1. This value determines in which vertical direction the gas spreads most. Gas with density values less than 0.5 tend to soar, while values greater than 0.5 mean falling, as can be seen in the code below. In our simulation, ideal gas should have a value of 0.5 to spread equally in all directions. In reality gas spreads very quickly. To simulate this, it is necessary to give it a viscosity greater than 1. But beware to use a value greater than 1.5, because this leads to a chaotic behaviour.
