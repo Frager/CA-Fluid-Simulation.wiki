@@ -22,15 +22,15 @@ All the following methods generate meshes and use shader for correct lighting. B
 ## The Marching Cubes Algorithm
 
 The marching cubes algorithm is a common way for rendering Smooth Particle Hydrodynamics (SPH). It would be getting to far away from the issue to explain the functioning of the marching cubes algorithm, but who is interested or not familiar with it, finds on this link a helpful introduction. By the way our implementation is based upon the code example on this [website](http://paulbourke.net/geometry/polygonise/). Paul Bourke describes on the page, how the marching cubes algorithm is used to visualize a three-dimensional scalar field. But in our simulation, we have no scalar field but instead we have a cellular automaton, and that is very similar. The difference is, that a scalar field contains only one value per cell, while out cellular automaton has multiple values. The question is, how to use the data of the cellular automaton or rather which data to use. The solution is extremely simple: We use the volume of a cell. Of course, we only want to visualise cells with content, therefore with a volume greater than zero. For that case, we change the if-statements in Bourkes implementation. 
-
-   if (grid.val[0] > 0) cubeindex |= 1;
-   if (grid.val[1] > 0) cubeindex |= 2;
-   if (grid.val[2] > 0) cubeindex |= 4;
-   if (grid.val[3] > 0) cubeindex |= 8;
-   if (grid.val[4] > 0) cubeindex |= 16;
-   if (grid.val[5] > 0) cubeindex |= 32;
-   if (grid.val[6] > 0) cubeindex |= 64;
-   if (grid.val[7] > 0) cubeindex |= 128;
+	
+	   if (grid.val[0] > 0) cubeindex |= 1;
+	   if (grid.val[1] > 0) cubeindex |= 2;
+	   if (grid.val[2] > 0) cubeindex |= 4;
+	   if (grid.val[3] > 0) cubeindex |= 8;
+	   if (grid.val[4] > 0) cubeindex |= 16;
+	   if (grid.val[5] > 0) cubeindex |= 32;
+	   if (grid.val[6] > 0) cubeindex |= 64;
+	   if (grid.val[7] > 0) cubeindex |= 128;
 
 
 
